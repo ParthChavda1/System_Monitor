@@ -1,0 +1,290 @@
+<!doctype html><meta charset=utf-8><title>BootScope comparison</title>
+    <style>body{max-width:960px;margin:auto;padding:32px;font:16px system-ui;color:#14263a}
+    table{width:100%;border-collapse:collapse}td{padding:9px;border-bottom:1px solid #ddd}
+    tr:first-child{background:#eaf1f5;font-weight:bold}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+    <h1>BootScope / comparison</h1><b>Before · teal &nbsp; After · orange</b><p>before — Synthetic Baseline · demo · 2026-12-28T17:02:41.016109+00:00</p><p>after — Synthetic Candidate · demo · 2026-12-28T17:02:41.017357+00:00</p><p>Resource overlap (ms) [8000, 45000]</p>Single runs. Check boot type, cache state and temperature. Log counts include retained history and possible replay. Verify framework payload semantics on this build. Different build<h3>cpu (0–100 %) · kernel elapsed 0–45 s</h3><svg viewBox="0 0 960 170" style="background:#14263a;width:100%"><path d="M131.67,40.20 L152.78,29.00 L173.89,45.00 L195.00,33.80 L216.11,49.80 L237.22,38.60 L258.33,27.40 L279.44,43.40 L300.56,32.20 L321.67,48.20 L342.78,37.00 L363.89,53.00 L385.00,41.80 L406.11,30.60 L427.22,46.60 L448.33,35.40 L469.44,51.40 L490.56,40.20 L511.67,29.00 L532.78,137.80 L553.89,126.60 L575.00,142.60 L596.11,131.40 L617.22,120.20 L638.33,136.20 L659.44,125.00 L680.56,141.00 L701.67,129.80 L722.78,145.80 L743.89,134.60 L765.00,123.40 L786.11,139.40 L807.22,128.20 L828.33,144.20 L849.44,133.00 L870.56,121.80 L891.67,137.80 L912.78,126.60 L933.89,142.60 L955.00,131.40 " stroke="#54d8cc" fill="none" stroke-width="2"/><path d="M195.00,33.80 L216.11,49.80 L237.22,38.60 L258.33,27.40 L279.44,43.40 L300.56,32.20 L321.67,48.20 L342.78,37.00 M469.44,51.40 L490.56,40.20 L511.67,29.00 L532.78,45.00 L553.89,33.80 L575.00,49.80 L596.11,38.60 L617.22,27.40 L638.33,136.20 L659.44,125.00 L680.56,141.00 L701.67,129.80 L722.78,145.80 L743.89,134.60 L765.00,123.40 L786.11,139.40 L807.22,128.20 L828.33,144.20 L849.44,133.00 L870.56,121.80 L891.67,137.80 L912.78,126.60 L933.89,142.60 L955.00,131.40 " stroke="#ffb35e" fill="none" stroke-width="2"/></svg><h3>used (0–2206.00 MiB) · kernel elapsed 0–45 s</h3><svg viewBox="0 0 960 170" style="background:#14263a;width:100%"><path d="M110.56,60.12 L131.67,57.95 L152.78,55.77 L173.89,53.59 L195.00,51.42 L216.11,49.24 L237.22,47.07 L258.33,44.89 L279.44,42.72 L300.56,40.54 L321.67,38.36 L342.78,36.19 L363.89,34.01 L385.00,31.84 L406.11,29.66 L427.22,27.48 L448.33,25.31 L469.44,23.13 L490.56,20.96 L511.67,18.78 L532.78,16.60 L553.89,16.60 L575.00,16.60 L596.11,16.60 L617.22,16.60 L638.33,16.60 L659.44,16.60 L680.56,16.60 L701.67,16.60 L722.78,16.60 L743.89,16.60 L765.00,16.60 L786.11,16.60 L807.22,16.60 L828.33,16.60 L849.44,16.60 L870.56,16.60 L891.67,16.60 L912.78,16.60 L933.89,16.60 L955.00,16.60 " stroke="#54d8cc" fill="none" stroke-width="2"/><path d="M173.89,41.99 L195.00,39.81 L216.11,37.64 L237.22,35.46 L258.33,33.29 L279.44,31.11 L300.56,28.93 L321.67,26.76 L342.78,24.58 M448.33,13.70 L469.44,11.53 L490.56,9.35 L511.67,7.18 L532.78,5.00 L553.89,5.00 L575.00,5.00 L596.11,5.00 L617.22,5.00 L638.33,5.00 L659.44,5.00 L680.56,5.00 L701.67,5.00 L722.78,5.00 L743.89,5.00 L765.00,5.00 L786.11,5.00 L807.22,5.00 L828.33,5.00 L849.44,5.00 L870.56,5.00 L891.67,5.00 L912.78,5.00 L933.89,5.00 L955.00,5.00 " stroke="#ffb35e" fill="none" stroke-width="2"/></svg><table><tr><td>Metric</td><td>Before</td><td>After</td><td>Delta (pp for %)</td><td>Change %</td><td>Assessment</td></tr><tr><td>boot_progress_start ms</td><td>3200</td><td>3200</td><td>0</td><td>0.00</td><td>unchanged</td></tr><tr><td>boot_progress_preload_start ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_preload_end ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_system_run ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_pms_start ms</td><td>9000</td><td>9000</td><td>0</td><td>0.00</td><td>unchanged</td></tr><tr><td>boot_progress_pms_system_scan_start ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_pms_data_scan_start ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_pms_scan_end ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_pms_ready ms</td><td>15000</td><td>19000</td><td>4000</td><td>26.67</td><td>regression</td></tr><tr><td>boot_progress_ams_ready ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>boot_progress_enable_screen ms</td><td>23000</td><td>28000</td><td>5000</td><td>21.74</td><td>regression</td></tr><tr><td>preload ms</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>inconclusive</td></tr><tr><td>package_manager ms</td><td>6000</td><td>10000</td><td>4000</td><td>66.67</td><td>regression</td></tr><tr><td>Completion upper bound ms</td><td>25000</td><td>30000</td><td>5000</td><td>20.00</td><td>descriptive</td></tr><tr><td>Log matches compilation</td><td>0</td><td>1</td><td>1</td><td>N/A</td><td>descriptive</td></tr><tr><td>CPU mean %</td><td>45.05</td><td>49.09</td><td>4.04</td><td>N/A</td><td>descriptive</td></tr><tr><td>CPU peak %</td><td>86.00</td><td>86.00</td><td>0.00</td><td>N/A</td><td>descriptive</td></tr><tr><td>Used peak MiB</td><td>2046.00</td><td>2206.00</td><td>160.00</td><td>7.82</td><td>descriptive</td></tr><tr><td>RAM samples</td><td>38</td><td>34</td><td>-4</td><td>-10.53</td><td>descriptive</td></tr><tr><td>CPU coverage %</td><td>100.00</td><td>86.49</td><td>-13.51</td><td>N/A</td><td>descriptive</td></tr></table><details><summary>Evidence and settings</summary><pre>{
+  &quot;before&quot;: {
+    &quot;session&quot;: {
+      &quot;id&quot;: &quot;065eb137-f4fd-48c9-bf58-ec826d75bed5&quot;,
+      &quot;serial&quot;: &quot;synthetic&quot;,
+      &quot;boot&quot;: &quot;Baseline&quot;,
+      &quot;build&quot;: &quot;Synthetic Baseline&quot;,
+      &quot;mode&quot;: &quot;demo&quot;,
+      &quot;started&quot;: &quot;2026-12-28T17:02:41.016109+00:00&quot;,
+      &quot;state&quot;: &quot;SYNTHETIC&quot;,
+      &quot;settings&quot;: &quot;{}&quot;
+    },
+    &quot;rules&quot;: 1,
+    &quot;counts&quot;: {
+      &quot;log&quot;: 4,
+      &quot;sample&quot;: 41
+    },
+    &quot;coverage_ms&quot;: [
+      5000,
+      45000
+    ],
+    &quot;completion_upper_ms&quot;: 25000,
+    &quot;framework_uptime_ms&quot;: {
+      &quot;boot_progress_start&quot;: 3200,
+      &quot;boot_progress_preload_start&quot;: null,
+      &quot;boot_progress_preload_end&quot;: null,
+      &quot;boot_progress_system_run&quot;: null,
+      &quot;boot_progress_pms_start&quot;: 9000,
+      &quot;boot_progress_pms_system_scan_start&quot;: null,
+      &quot;boot_progress_pms_data_scan_start&quot;: null,
+      &quot;boot_progress_pms_scan_end&quot;: null,
+      &quot;boot_progress_pms_ready&quot;: 15000,
+      &quot;boot_progress_ams_ready&quot;: null,
+      &quot;boot_progress_enable_screen&quot;: 23000
+    },
+    &quot;intervals_ms&quot;: {
+      &quot;preload&quot;: null,
+      &quot;package_manager&quot;: 6000
+    },
+    &quot;evidence&quot;: {
+      &quot;boot_progress_start&quot;: [
+        42
+      ],
+      &quot;boot_progress_preload_start&quot;: [],
+      &quot;boot_progress_preload_end&quot;: [],
+      &quot;boot_progress_system_run&quot;: [],
+      &quot;boot_progress_pms_start&quot;: [
+        43
+      ],
+      &quot;boot_progress_pms_system_scan_start&quot;: [],
+      &quot;boot_progress_pms_data_scan_start&quot;: [],
+      &quot;boot_progress_pms_scan_end&quot;: [],
+      &quot;boot_progress_pms_ready&quot;: [
+        44
+      ],
+      &quot;boot_progress_ams_ready&quot;: [],
+      &quot;boot_progress_enable_screen&quot;: [
+        45
+      ]
+    },
+    &quot;findings&quot;: {},
+    &quot;gaps&quot;: []
+  },
+  &quot;after&quot;: {
+    &quot;session&quot;: {
+      &quot;id&quot;: &quot;6d30ea8a-9768-461b-a677-5c668e182aa7&quot;,
+      &quot;serial&quot;: &quot;synthetic&quot;,
+      &quot;boot&quot;: &quot;Candidate&quot;,
+      &quot;build&quot;: &quot;Synthetic Candidate&quot;,
+      &quot;mode&quot;: &quot;demo&quot;,
+      &quot;started&quot;: &quot;2026-12-28T17:02:41.017357+00:00&quot;,
+      &quot;state&quot;: &quot;SYNTHETIC&quot;,
+      &quot;settings&quot;: &quot;{}&quot;
+    },
+    &quot;rules&quot;: 1,
+    &quot;counts&quot;: {
+      &quot;log&quot;: 5,
+      &quot;sample&quot;: 34
+    },
+    &quot;coverage_ms&quot;: [
+      8000,
+      45000
+    ],
+    &quot;completion_upper_ms&quot;: 30000,
+    &quot;framework_uptime_ms&quot;: {
+      &quot;boot_progress_start&quot;: 3200,
+      &quot;boot_progress_preload_start&quot;: null,
+      &quot;boot_progress_preload_end&quot;: null,
+      &quot;boot_progress_system_run&quot;: null,
+      &quot;boot_progress_pms_start&quot;: 9000,
+      &quot;boot_progress_pms_system_scan_start&quot;: null,
+      &quot;boot_progress_pms_data_scan_start&quot;: null,
+      &quot;boot_progress_pms_scan_end&quot;: null,
+      &quot;boot_progress_pms_ready&quot;: 19000,
+      &quot;boot_progress_ams_ready&quot;: null,
+      &quot;boot_progress_enable_screen&quot;: 28000
+    },
+    &quot;intervals_ms&quot;: {
+      &quot;preload&quot;: null,
+      &quot;package_manager&quot;: 10000
+    },
+    &quot;evidence&quot;: {
+      &quot;boot_progress_start&quot;: [
+        80
+      ],
+      &quot;boot_progress_preload_start&quot;: [],
+      &quot;boot_progress_preload_end&quot;: [],
+      &quot;boot_progress_system_run&quot;: [],
+      &quot;boot_progress_pms_start&quot;: [
+        81
+      ],
+      &quot;boot_progress_pms_system_scan_start&quot;: [],
+      &quot;boot_progress_pms_data_scan_start&quot;: [],
+      &quot;boot_progress_pms_scan_end&quot;: [],
+      &quot;boot_progress_pms_ready&quot;: [
+        82
+      ],
+      &quot;boot_progress_ams_ready&quot;: [],
+      &quot;boot_progress_enable_screen&quot;: [
+        83
+      ]
+    },
+    &quot;findings&quot;: {
+      &quot;compilation&quot;: [
+        84
+      ]
+    },
+    &quot;gaps&quot;: []
+  },
+  &quot;window_ms&quot;: [
+    8000,
+    45000
+  ],
+  &quot;warnings&quot;: [
+    &quot;Single runs. Check boot type, cache state and temperature.&quot;,
+    &quot;Log counts include retained history and possible replay. Verify framework payload semantics on this build.&quot;,
+    &quot;Different build&quot;
+  ],
+  &quot;metrics&quot;: {
+    &quot;boot_progress_start ms&quot;: [
+      3200,
+      3200,
+      0,
+      0.0,
+      &quot;unchanged&quot;
+    ],
+    &quot;boot_progress_preload_start ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_preload_end ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_system_run ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_pms_start ms&quot;: [
+      9000,
+      9000,
+      0,
+      0.0,
+      &quot;unchanged&quot;
+    ],
+    &quot;boot_progress_pms_system_scan_start ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_pms_data_scan_start ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_pms_scan_end ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_pms_ready ms&quot;: [
+      15000,
+      19000,
+      4000,
+      26.666666666666668,
+      &quot;regression&quot;
+    ],
+    &quot;boot_progress_ams_ready ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;boot_progress_enable_screen ms&quot;: [
+      23000,
+      28000,
+      5000,
+      21.73913043478261,
+      &quot;regression&quot;
+    ],
+    &quot;preload ms&quot;: [
+      null,
+      null,
+      null,
+      null,
+      &quot;inconclusive&quot;
+    ],
+    &quot;package_manager ms&quot;: [
+      6000,
+      10000,
+      4000,
+      66.66666666666667,
+      &quot;regression&quot;
+    ],
+    &quot;Completion upper bound ms&quot;: [
+      25000,
+      30000,
+      5000,
+      20.0,
+      &quot;descriptive&quot;
+    ],
+    &quot;Log matches compilation&quot;: [
+      0,
+      1,
+      1,
+      null,
+      &quot;descriptive&quot;
+    ],
+    &quot;CPU mean %&quot;: [
+      45.054054054054056,
+      49.09375,
+      4.039695945945944,
+      null,
+      &quot;descriptive&quot;
+    ],
+    &quot;CPU peak %&quot;: [
+      86.0,
+      86.0,
+      0.0,
+      null,
+      &quot;descriptive&quot;
+    ],
+    &quot;Used peak MiB&quot;: [
+      2046.0,
+      2206.0,
+      160.0,
+      7.820136852394917,
+      &quot;descriptive&quot;
+    ],
+    &quot;RAM samples&quot;: [
+      38,
+      34,
+      -4,
+      -10.526315789473685,
+      &quot;descriptive&quot;
+    ],
+    &quot;CPU coverage %&quot;: [
+      100.0,
+      86.48648648648648,
+      -13.513513513513516,
+      null,
+      &quot;descriptive&quot;
+    ]
+  },
+  &quot;thresholds&quot;: {
+    &quot;threshold_pct&quot;: 10,
+    &quot;threshold_ms&quot;: 500,
+    &quot;coverage&quot;: 0.8
+  }
+}</pre></details>

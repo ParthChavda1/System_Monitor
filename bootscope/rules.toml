@@ -1,0 +1,15 @@
+version = 1
+# Payloads remain in the framework uptime domain.
+tags = ["boot_progress_start","boot_progress_preload_start","boot_progress_preload_end","boot_progress_system_run","boot_progress_pms_start","boot_progress_pms_system_scan_start","boot_progress_pms_data_scan_start","boot_progress_pms_scan_end","boot_progress_pms_ready","boot_progress_ams_ready","boot_progress_enable_screen"]
+[pairs]
+preload = ["boot_progress_preload_start","boot_progress_preload_end"]
+package_manager = ["boot_progress_pms_start","boot_progress_pms_ready"]
+[findings]
+fatal = "FATAL EXCEPTION|Fatal signal [0-9]+"
+anr = "ANR in |am_anr:"
+security = "avc: *denied"
+watchdog = "WATCHDOG KILLING"
+memory = "lowmemorykiller.*Kill|lmkd.*Kill"
+compilation = "dex2oat"
+package_error = "Failed to scan|Failed to parse package"
+service = "Waiting for service|Service .* exited with status [1-9]"
