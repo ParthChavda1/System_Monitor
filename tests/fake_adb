@@ -8,7 +8,14 @@ if args==["devices","-l"]:
     print("fake", (root/"state").read_text())
 elif args[:2]!=["-s","fake"]:
     sys.exit(1)
+elif args[2]=="wait-for-device":
+    (root/"wait-called").touch()
+    while (root/"state").read_text()!="device":
+        time.sleep(.02)
+elif args[2]=="reboot":
+    (root/"state").write_text("offline")
 elif args[2]=="logcat":
+    (root/"logcat-called").touch()
     print("--------- beginning of events\nI boot_progress_start: 3000",flush=True)
     time.sleep(60)
 elif "boot_id" in args[-1]:
@@ -21,6 +28,11 @@ elif "@@BS@@" in args[-1]:
     p=root/"ticks"
     t=int(p.read_text())+1 if p.exists() else 5
     p.write_text(str(t))
-    print("@@BS@@".join([str(t),f"cpu {t} 0 0 {t}","MemTotal: 2048 kB\nMemAvailable: 1024 kB",str(int(t>5)),"",str(t)]))
+    end = str(t)
+    if "@@PROC@@" in args[-1]:
+        assert args[2]=="shell"
+        assert all(path in args[-1] for path in ("/proc/stat","/proc/meminfo","ps -A -o PID,RSS,NAME","cat /proc/[0-9]*/stat"))
+        end = "@@PROC@@\n4096\n@@PS@@\n PID RSS NAME\n31 1024 fake app\n32 2048 restricted\n@@STAT@@\n31 (fake app) S "+"0 "*10+f"{t} 0 "+"0 "*6+"1 0 256\n@@END@@\n"+str(t)
+    print("@@BS@@".join([str(t),f"cpu {t} 0 0 {t}","MemTotal: 2048 kB\nMemAvailable: 1024 kB",str(int(t>5)),"",end]))
 else:
     sys.exit(1)

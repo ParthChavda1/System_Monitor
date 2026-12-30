@@ -10,3 +10,6 @@ quota_mb = 1024
 coverage = 0.8
 threshold_ms = 500
 threshold_pct = 10
+process_interval = 5
+# Optional log evidence for boot milestones only
+capture_logs = false

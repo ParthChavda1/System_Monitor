@@ -53,10 +53,66 @@ class Monitor(unittest.TestCase):
         with self.assertRaises(ValueError):
             files.load(self.db,path)
 
-    def test_recorder(self):
+    def test_live_analysis(self):
+        sid,second = demo.demo(self.db)
+        cache = {}
+        partial = analysis.analyze(self.db,sid,cache,1)
+        self.assertGreater(partial["logs_pending"],0)
+        first = analysis.analyze(self.db,sid,cache)
+        self.assertEqual(first["logs_pending"],0)
+        self.assertEqual(first,analysis.analyze(self.db,sid,cache))
+        store.add(self.db,sid,"log",dict(raw="I boot_progress_pms_ready: 20000",buffer="events"))
+        current = analysis.analyze(self.db,sid,cache)
+        self.assertEqual(current,analysis.analyze(self.db,sid))
+        self.assertNotEqual(first["evidence"],current["evidence"])
+        self.assertEqual(analysis.analyze(self.db,second,cache),analysis.analyze(self.db,second))
+
+    def test_boot_capture(self):
         env = dict(os.environ,XDG_DATA_HOME=str(self.root),XDG_RUNTIME_DIR=str(self.root),XDG_CONFIG_HOME=str(self.root))
         fake = Path(__file__).with_name("fake_adb").resolve()
-        store.CONFIG.write_text(f'adb="{fake}"\ninterval=0.5\n')
+        store.CONFIG.write_text(f'adb="{fake}"\n')
+        state,boot = self.root/"state",self.root/"boot"
+        state.write_text("device")
+        boot.write_text("00000000-0000-0000-0000-000000000001")
+        proc = subprocess.Popen([sys.executable,"-m","bootscope","capture","--serial","fake",
+                                 "--boot","--reboot","--yes"],env=env)
+        try:
+            for _ in range(60):
+                if (self.root/"wait-called").exists():
+                    break
+                time.sleep(.05)
+            self.assertTrue((self.root/"wait-called").exists())
+            for identity in ("invalid","00000000-0000-0000-0000-000000000001"):
+                boot.write_text(identity)
+                state.write_text("device")
+                time.sleep(.4)
+                self.assertFalse(self.db.execute("select id from sessions").fetchall())
+            boot.write_text("00000000-0000-0000-0000-000000000002")
+            for _ in range(80):
+                if self.db.execute("select count(*) from records where kind='sample'").fetchone()[0]>=2:
+                    break
+                time.sleep(.05)
+            self.assertTrue((self.root/"logcat-called").exists())
+            sid = self.db.execute("select id from sessions").fetchone()[0]
+            self.assertEqual(len(store.rows(self.db,sid,"reboot")),1)
+            self.assertEqual(store.rows(self.db,sid,"sample")[1]["processes"]["fake app"]["cpu"],50)
+        finally:
+            proc.terminate()
+            proc.wait(timeout=4)
+
+    def test_shell_only(self):
+        self.run_capture(False)
+
+    def test_with_boot_logs(self):
+        self.run_capture(True)
+
+    def run_capture(self, logs):
+        env = dict(os.environ,XDG_DATA_HOME=str(self.root),XDG_RUNTIME_DIR=str(self.root),XDG_CONFIG_HOME=str(self.root))
+        fake = Path(__file__).with_name("fake_adb").resolve()
+        store.CONFIG.write_text(f'adb="{fake}"\ninterval=0.5\nprocess_interval=0.5\n')
+        if logs:
+            with store.CONFIG.open("a") as config:
+                config.write("capture_logs = true\n")
         (self.root/"state").write_text("device")
         (self.root/"boot").write_text("00000000-0000-0000-0000-000000000001")
         cmd = [sys.executable,"-m","bootscope"]
@@ -88,7 +144,10 @@ class Monitor(unittest.TestCase):
             self.assertEqual(proc.wait(timeout=4),0)
             sid = self.db.execute("select id from sessions order by started").fetchone()[0]
             self.assertEqual(store.rows(self.db,sid,"sample")[1]["cpu"],50)
-            self.assertEqual(analysis.analyze(self.db,sid)["framework_uptime_ms"]["boot_progress_start"],3000)
+            self.assertEqual(store.rows(self.db,sid,"sample")[1]["processes"]["fake app"],dict(cpu=50,rss=1))
+            self.assertEqual((self.root/"logcat-called").exists(),logs)
+            self.assertEqual(analysis.analyze(self.db,sid)["framework_uptime_ms"]["boot_progress_start"],
+                             3000 if logs else None)
         finally:
             if proc.poll() is None:
                 proc.kill()

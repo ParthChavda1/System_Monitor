@@ -1,3 +1,4 @@
+import json
 import re
 import tomllib
 from importlib.resources import files
@@ -9,22 +10,31 @@ EVENT = re.compile(r"\b(boot_progress_\w+)\s*:\s*(\d+)\s*$")
 PATTERNS = {k:re.compile(v,re.I) for k,v in RULES["findings"].items()}
 
 
-def analyze(db, sid):
+def analyze(db, sid, cache=None, log_limit=-1):
     meta = store.session(db,sid)
     points = store.rows(db,sid,"sample")
-    logs = store.rows(db,sid,"log")
-    events = {tag:set() for tag in RULES["tags"]}
-    evidence = {tag:[] for tag in events}
-    findings = {}
-    for row in logs:
+    # Logs are append-only. Each live window tracks one session independently.
+    if cache is None:
+        cache = {}
+    if cache.get("sid") != sid:
+        cache.clear()
+        cache.update(sid=sid,last=0,processed=0,events={tag:set() for tag in RULES["tags"]},
+                     evidence={tag:[] for tag in RULES["tags"]},findings={})
+    events,evidence,findings = cache["events"],cache["evidence"],cache["findings"]
+    logs = db.execute("select seq,payload from records where sid=? and kind='log' and seq>? order by seq limit ?",
+                      (sid,cache["last"],log_limit))
+    for ref,payload in logs:
+        row = json.loads(payload)
         line = row["raw"]
         match = EVENT.search(line)
         if match and match[1] in events and len(match[2])<=12 and row.get("buffer") in ("events","unknown"):
             events[match[1]].add(int(match[2]))
-            evidence[match[1]].append(row["ref"])
+            evidence[match[1]].append(ref)
         for key,pattern in PATTERNS.items():
             if pattern.search(line):
-                findings.setdefault(key,[]).append(row["ref"])
+                findings.setdefault(key,[]).append(ref)
+        cache["last"] = ref
+        cache["processed"] += 1
     times = {k:next(iter(v)) if len(v)==1 else None for k,v in events.items()}
     durations = {}
     for name,(a,b) in RULES["pairs"].items():
@@ -33,13 +43,10 @@ def analyze(db, sid):
     bound = next((b["bounds"][1] for a,b in zip(points,points[1:])
                   if a["completed"]=="0" and b["completed"]=="1" and b["since"]==a["ms"]),None)
     counts = dict(db.execute("select kind,count(*) from records where sid=? group by kind",(sid,)))
-    if counts.get("log",0)>len(logs):
-        durations = dict.fromkeys(durations)
-        times = dict.fromkeys(times)
-    return dict(session=meta, rules=RULES["version"], counts=counts,
+    return dict(session=meta, logs_pending=max(0,counts.get("log",0)-cache["processed"]), rules=RULES["version"], counts=counts,
                 coverage_ms=[points[0]["ms"],points[-1]["ms"]] if points else None,
                 completion_upper_ms=bound, framework_uptime_ms=times, intervals_ms=durations,
-                evidence=evidence, findings=findings, gaps=store.rows(db,sid,"gap",100))
+                evidence={k:v.copy() for k,v in evidence.items()}, findings={k:v.copy() for k,v in findings.items()}, gaps=store.rows(db,sid,"gap",100))
 
 
 def stats(points, lo, hi):

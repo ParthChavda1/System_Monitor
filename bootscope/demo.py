@@ -21,7 +21,17 @@ def demo(db):
                                       f"MemTotal: 4194304 kB\nMemAvailable: {avail} kB",
                                       str(int(t>=25+5*index)),"",str(t)])
                 prev = sample(raw,prev,1,12)
+                prev["processes"] = {
+                    name:dict(cpu=prev["cpu"]*fraction if prev["cpu"] is not None else None,
+                              rss=base+t*growth+index*15)
+                    for name,fraction,base,growth in [
+                        ("system_server",.32,350,4),("surfaceflinger",.13,125,1),
+                        ("zygote64",.09,160,1),("dex2oat",.31 if t<24 else .02,90,2),
+                        ("SystemUI",.11,210,2)]}
                 store.add(db,sid,"sample",prev)
+            items = [[1000+i,name,row["cpu"],row["rss"]]
+                     for i,(name,row) in enumerate(prev["processes"].items())]
+            store.add(db,sid,"process_list",dict(ms=prev["ms"],items=items))
             for tag,ms in [("start",3200),("pms_start",9000),("pms_ready",15000+index*4000),
                            ("enable_screen",23000+index*5000)]:
                 store.add(db,sid,"log",dict(raw=f"I boot_progress_{tag}: {ms}",buffer="events"))

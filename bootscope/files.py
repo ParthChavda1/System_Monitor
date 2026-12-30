@@ -62,7 +62,7 @@ def report(db, data, path):
         meta = data[side]["session"]
         page += "<p>"+html.escape(f'{side} — {meta["build"]} · {meta["mode"]} · {meta["started"]}')+"</p>"
     page += f'<p>Resource overlap (ms) {data["window_ms"]}</p>'+html.escape(" ".join(data["warnings"]))
-    page += chart(series,"cpu")+chart(series,"used")+"<table>"
+    page += process_charts(series)+"<h2>System totals</h2>"+chart(series,"cpu")+chart(series,"used")+"<table>"
     for row in rows:
         page += "<tr>"+"".join("<td>"+html.escape(fmt(x))+"</td>" for x in row)+"</tr>"
     path.write_text(page+"</table><details><summary>Evidence and settings</summary><pre>"+html.escape(encoded)+"</pre></details>")
@@ -97,6 +97,15 @@ def validate(points):
     for p in points:
         if not isinstance(p,dict) or not isinstance(p["completed"],str):
             raise ValueError("Invalid sample")
+        group = p.get("processes",{})
+        if not isinstance(group,dict) or len(group)>64:
+            raise ValueError("Invalid process data")
+        for name,row in group.items():
+            if len(name)>256 or not isinstance(row,dict) or set(row)!={"cpu","rss"}:
+                raise ValueError("Invalid process fields")
+            for value in row.values():
+                if value is not None and (type(value) not in (float,int) or not 0<=value<=1e9):
+                    raise ValueError("Invalid process value")
         for k in ("ms","since","cpu","iowait","used","available","total","swap","cached","free","percent","rtt"):
             v = p[k]
             if v is not None and (type(v) not in (int,float) or not 0<=v<=1e12):
@@ -137,3 +146,40 @@ def load(db,path):
             store.add(db,sid,"log",row)
         store.state(db,sid,"OFFLINE")
     return sid
+
+
+def process_charts(series):
+    from .processes import stacks
+    from statistics import median
+    colors,bars = stacks(series)
+    if not bars:
+        return ""
+    end = max(t for _,t,_ in bars) or 1
+    scale = 894/end
+    times = sorted({t for side,t,_ in bars if not side})
+    width = min(14,scale*.38*(median(b-a for a,b in zip(times,times[1:])) if len(times)>1 else 1))
+    parts = ["<h2>Readable processes</h2><p>Before on left · After on right · RSS includes shared pages</p>",
+             '<div style="background:#102338;color:white;padding:12px">']
+    for name,color in colors.items():
+        if any(any(v[name]) for _,_,v in bars):
+            parts.append(f'<span style="color:{color}">■</span> {html.escape(name)} &nbsp; ')
+    for i,title in enumerate(("CPU share of device (%)","Resident memory (MiB)")):
+        top = 100 if not i else max(sum(pair[i] for pair in v.values()) for _,_,v in bars)
+        if not top:
+            continue
+        parts.append(f'<h3>{title}</h3><svg viewBox="0 0 960 210" width="100%" fill="#cee0ed" font-size="12">')
+        for tick in range(5):
+            y = 176-40*tick
+            parts.append(f'<text x="0" y="{y}">{top*tick/4:.0f}</text><path d="M44 {y}H945" stroke="#31465b"/>')
+            parts.append(f'<text x="{44+220*tick}" y="198">{end*tick/4:g}s</text>')
+        for side,t,v in bars:
+            y = 176.
+            x = 44+scale*t+(side-1)*width
+            for name,color in colors.items():
+                h = v[name][i]*160/top
+                if h:
+                    y -= h
+                    label = f'{"After" if side else "Before"} · {t:g}s · {html.escape(name)} · {v[name][i]:.2f}'
+                    parts.append(f'<rect x="{x:.2f}" y="{y:.2f}" width="{width*.92:.2f}" height="{h:.2f}" fill="{color}"><title>{label}</title></rect>')
+        parts.append("</svg>")
+    return "".join(parts)+"</div>"

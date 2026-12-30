@@ -7,11 +7,11 @@ import signal
 import time
 import uuid
 
-from . import store
+from . import store, processes
 from .metrics import sample
 
 BATCH = "; echo @@BS@@; ".join(["cat /proc/uptime", "cat /proc/stat", "cat /proc/meminfo",
-                                "getprop sys.boot_completed", "getprop init.svc.bootanim", "cat /proc/uptime"])
+                                "getprop sys.boot_completed 0", "getprop init.svc.bootanim", "cat /proc/uptime"])
 
 
 async def finish(proc):
@@ -38,7 +38,7 @@ async def devices(opts):
 
 
 async def logs(db, sid, opts, target):
-    for flags in (["-b","all","-v","threadtime","-v","monotonic"], ["-v","threadtime"]):
+    for flags in (["-D","-b","all","-v","threadtime","-v","monotonic"], ["-v","threadtime"]):
         proc = await asyncio.create_subprocess_exec(opts["adb"], *target, "logcat", *flags,
                                                     stdout=-1, stderr=asyncio.subprocess.DEVNULL, limit=131072)
         batch = []
@@ -67,13 +67,13 @@ async def logs(db, sid, opts, target):
             with db:
                 for record in batch:
                     store.add(db,sid,"log",record)
-                store.add(db,sid,"gap",dict(reason="logcat stopped or unsupported",flags=flags))
+                if not asyncio.current_task().cancelling():
+                    store.add(db,sid,"gap",dict(reason="logcat stopped or unsupported",flags=flags))
     raise ConnectionError("Logcat unavailable")
 
 
 async def capture(db, opts, status, stop, reboot=False):
     serial = opts["serial"]
-    delay = 1
     sid = None
     intent = None
     while not stop.is_set():
@@ -101,7 +101,7 @@ async def capture(db, opts, status, stop, reboot=False):
                 intent = dict(previous=boot,requested=store.now())
                 (store.ROOT/"last-request.json").write_text(json.dumps(intent))
                 await adb(opts,*target,"reboot")
-            if intent and boot==intent["previous"]:
+            if intent and (boot==intent["previous"] or boot.startswith("uncertain")):
                 raise ConnectionError("Waiting for a different kernel boot ID")
             old = db.execute("select id from sessions where serial=? and boot=? and mode='adb'",(serial,boot)).fetchone()
             with db:
@@ -116,7 +116,11 @@ async def capture(db, opts, status, stop, reboot=False):
                     intent = None
                 store.add(db,sid,"attach",dict(identity=boot))
             status.update(session=sid,error="")
-            stream = asyncio.create_task(logs(db,sid,opts,target))
+            status.update(metrics="adb shell /proc", logcat=opts.get("capture_logs") is True)
+            if status["logcat"]:
+                stream = asyncio.create_task(logs(db,sid,opts,target))
+            previous_processes = None
+            next_probe = 0
             prev = None
             deadline = time.monotonic()
             done = None
@@ -129,11 +133,28 @@ async def capture(db, opts, status, stop, reboot=False):
                     stream = None
                 cadence = opts["runtime"] if done is not None and prev["ms"]>=done+opts["post"]*1000 else opts["interval"]
                 start = time.monotonic()
-                raw, err = await adb(opts,*target,"shell",BATCH)
+                period = opts.get("process_interval",5)
+                probe = period > 0 and start >= next_probe
+                command = BATCH
+                if probe:
+                    command = BATCH.rsplit("cat /proc/uptime",1)[0] + processes.PROBE + "; echo @@END@@; cat /proc/uptime"
+                    next_probe = start + max(period,cadence) - .05
+                raw, err = await adb(opts,*target,"shell",command)
+                prefix, marker, suffix = raw.partition("@@PROC@@")
+                if marker:
+                    snapshot, _, end = suffix.partition("@@END@@")
+                    raw = prefix + end
                 try:
                     point = sample(raw,prev,cadence,round((time.monotonic()-start)*1000))
                 except (ValueError,IndexError) as exc:
                     raise ConnectionError(err or "Uptime or batch unavailable") from exc
+                if marker:
+                    details = []
+                    previous_processes = processes.aggregate(point,snapshot.strip(),previous_processes,
+                                                              max(period,cadence),details)
+                    status["listed_processes"] = point["listed"]
+                    status["readable_processes"] = point["readable"]
+                    point["bytes"] += len(snapshot.encode())
                 ms = point["ms"]
                 if prev and ms < prev["ms"]:
                     raise ConnectionError("Uptime reset")
@@ -150,11 +171,14 @@ async def capture(db, opts, status, stop, reboot=False):
                     if err and err!=last_error:
                         store.add(db,sid,"gap",dict(reason=err))
                     last_error = err
+                    if marker:
+                        # Keep the full PID list for the latest probe only.
+                        db.execute("delete from records where sid=? and kind='process_list'",(sid,))
+                        store.add(db,sid,"process_list",dict(ms=ms,items=details))
                     store.add(db,sid,"sample",dict(point,phase=phase))
                     store.state(db,sid,phase)
                 status.update(state=phase,warning=err)
                 prev = point
-                delay = 1
                 deadline += cadence
                 while deadline < time.monotonic():
                     deadline += cadence
@@ -172,8 +196,16 @@ async def capture(db, opts, status, stop, reboot=False):
             if stream:
                 stream.cancel()
                 await asyncio.gather(stream,return_exceptions=True)
-        await asyncio.sleep(delay)
-        delay = min(delay*2,10)
+        # Let the ADB server wake us as soon as the authorized transport returns.
+        # A still-online old boot or a failing shell needs a short retry delay.
+        if serial and not stop.is_set():
+            try:
+                await adb(opts,"-s",serial,"wait-for-device")
+            except TimeoutError:
+                continue
+            except ConnectionError:
+                pass
+        await asyncio.sleep(.1 if serial else .5)
 
 
 async def file_control(status, stop):
@@ -201,7 +233,8 @@ async def serve(db, opts, reboot=False):
     except BlockingIOError:
         raise RuntimeError("Collector already running")
     stop = asyncio.Event()
-    status = dict(version=1,state="WAITING_DEVICE")
+    status = dict(version=1,process_source="ps",bulk_stat=True,state="WAITING_DEVICE",process_interval=opts.get("process_interval",5),
+                  boot_capture=opts.get("boot_capture",False))
     for sig in (signal.SIGTERM,signal.SIGINT):
         asyncio.get_running_loop().add_signal_handler(sig,stop.set)
 

@@ -36,6 +36,8 @@ def main():
     for name in ("capture","daemon"):
         sub = commands.add_parser(name)
         sub.add_argument("--serial")
+        sub.add_argument("--boot",action="store_true",
+                         help="Enable logcat and one-second system and process sampling")
         sub.add_argument("--foreground",action="store_true")
         if name=="capture":
             sub.add_argument("--reboot",action="store_true")
@@ -79,6 +81,8 @@ def run(db,a):
             result = asyncio.run(collector.devices(opts))
         case "capture"|"daemon":
             opts["serial"] = a.serial or opts["serial"]
+            if a.boot:
+                opts.update(boot_capture=True,capture_logs=True,interval=1,runtime=1,process_interval=1)
             reboot = getattr(a,"reboot",False)
             if reboot:
                 if not a.serial:
